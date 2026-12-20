@@ -71,6 +71,7 @@ form{display:flex;flex-wrap:wrap;gap:10px}
 .cell{height:clamp(120px,22vw,170px);display:grid;place-items:center;padding:0 16px;font-size:clamp(48px,11vw,104px);color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .win{position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--pink),transparent 22%,transparent 78%,var(--pink));box-shadow:inset 0 0 0 4px var(--ink);border-radius:14px}
 .prize.done .cell:last-child{color:var(--bg)}
+.cell.ph{font:700 clamp(22px,4.5vw,34px)/1.2 "Instrument Sans",system-ui,sans-serif;white-space:normal}
 .prize.done{animation:pop .5s ease}
 @keyframes pop{50%{transform:scale(1.04)}}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -102,7 +103,7 @@ form{display:flex;flex-wrap:wrap;gap:10px}
 
     <div id="show" hidden>
      <h2 id="hi">Ciao</h2>
-     <p class="lead" style="margin:4px 0 16px">quest'anno fai il regalo a…</p>
+     <p class="lead" style="margin:4px 0 16px">tocca il pulsante e fai girare la ruota.</p>
      <div class="prize" id="prize">
       <div class="strip" id="strip"></div>
       <div class="win" aria-hidden="true"></div>
@@ -185,8 +186,8 @@ function build(r){
  const seq=[];for(let k=0;k<7;k++){const o=[...others].sort(()=>Math.random()-.5);seq.push(...o)}
  seq.push(r.r);
  strip.style.transition="none";strip.style.transform="translateY(0)";
- strip.innerHTML=seq.map(i=>`<div class="cell big">${NAMES[i]}</div>`).join("");
- strip.dataset.n=seq.length;
+ strip.innerHTML=`<div class="cell ph">Scopri a chi fare il regalo…</div>`+seq.map(i=>`<div class="cell big">${NAMES[i]}</div>`).join("");
+ strip.dataset.n=seq.length+1;
 }
 function spin(){
  if(spun||!cur)return;spun=true;$("peek").hidden=true;
