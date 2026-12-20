@@ -223,7 +223,7 @@ new ResizeObserver(()=>{if(!$("show").hidden&&!prize.classList.contains("done"))
 
 let sent={};try{sent=JSON.parse(localStorage.getItem("bns-sent")||"{}")}catch(e){}
 const link=i=>PAGE+"#"+CODES[i];
-const msg=i=>"Ciao "+NAMES[i]+"! Ecco il tuo biglietto per il Babbo Natale segreto.\nAprilo qui: "+link(i)+"\nBudget massimo 20 €. Acqua in bocca!";
+const msg=i=>"Ciao "+NAMES[i]+"! Ecco il tuo biglietto per il Babbo Natale segreto.\nAprilo qui: "+link(i)+"\nBudget massimo 20 euro. Acqua in bocca!\nPoi sei libero/a di riciclare ciò che vuoi :D";
 function list(){
  $("list").innerHTML=NAMES.map((n,i)=>`<li class="${sent[i]?"sent":""}"><span class="n">${n}</span><span class="c">${sent[i]?"Copiato":""}</span><div class="acts"><button class="cp" type="button" data-i="${i}">Copia il messaggio per ${n}</button></div><input class="man" id="l${i}" value="${link(i)}" readonly hidden aria-label="Link di ${n}"></li>`).join("");
 }
