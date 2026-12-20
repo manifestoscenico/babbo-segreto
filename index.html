@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Babbo Natale segreto 2026</title>
-<meta name="claude:search" content="Una pagina per il Babbo Natale segreto tra otto amici, con budget massimo di 20 euro. Ognuno apre il proprio link personale e gratta un biglietto da teatro per scoprire a chi fa il regalo. Chi organizza trova un pulsante per copiare il link di ogni partecipante. Stile poster natalizio rosso e verde, simile a un gratta e vinci o a un biglietto d'ingresso.">
+<meta name="claude:search" content="Una pagina per il Babbo Natale segreto tra otto amici, con budget massimo di 20 euro. Ognuno apre il proprio link personale e fa girare una ruota di nomi su un biglietto da teatro per scoprire a chi fa il regalo. Chi organizza trova un pulsante per copiare il link di ogni partecipante. Stile poster natalizio rosso e verde, simile a un gratta e vinci o a un biglietto d'ingresso.">
 <meta property="og:title" content="Babbo Natale segreto 2026">
-<meta property="og:description" content="Il tuo biglietto ti aspetta. Gratta e scopri a chi fai il regalo.">
+<meta property="og:description" content="Il tuo biglietto ti aspetta. Gira la ruota e scopri a chi fai il regalo.">
 <meta property="og:image" content="https://manifestoscenico.github.io/babbo-segreto/thumb.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://manifestoscenico.github.io/babbo-segreto/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Il tuo biglietto ti aspetta. Gratta e scopri a chi fai il regalo.">
+<meta name="description" content="Il tuo biglietto ti aspetta. Gira la ruota e scopri a chi fai il regalo.">
 <script>if(location.hash.length>1)document.documentElement.classList.add("guest")</script>
 <style>.guest #org{display:none}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,10 +66,13 @@ form{display:flex;flex-wrap:wrap;gap:10px}
 #code{flex:1 1 180px;min-height:52px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);padding:8px 14px;font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:30px;letter-spacing:.12em;text-transform:uppercase}
 .go{background:var(--bg);color:#fff;font-size:17px;min-height:52px;padding-inline:26px}
 .err{margin:0;color:#b00020;font-weight:700;min-height:1.5em}
-.prize{position:relative;border-radius:14px;overflow:hidden;background:var(--pink);min-height:150px;display:grid;place-items:center;padding:18px;touch-action:none}
-.prize .big{font-size:clamp(56px,13vw,120px);color:var(--ink);text-align:center;overflow-wrap:anywhere}
-#foil{position:absolute;inset:0;width:100%;height:100%;cursor:grab;transition:opacity .6s}
-.prize.done #foil{opacity:0;pointer-events:none}
+.prize{position:relative;border-radius:14px;overflow:hidden;background:var(--pink);height:clamp(120px,22vw,170px)}
+.strip{position:absolute;inset:0 0 auto;will-change:transform}
+.cell{height:clamp(120px,22vw,170px);display:grid;place-items:center;padding:0 16px;font-size:clamp(48px,11vw,104px);color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win{position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--pink),transparent 22%,transparent 78%,var(--pink));box-shadow:inset 0 0 0 4px var(--ink);border-radius:14px}
+.prize.done .cell:last-child{color:var(--bg)}
+.prize.done{animation:pop .5s ease}
+@keyframes pop{50%{transform:scale(1.04)}}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .note{margin:0;font-weight:600}
@@ -101,13 +104,13 @@ form{display:flex;flex-wrap:wrap;gap:10px}
      <h2 id="hi">Ciao</h2>
      <p class="lead" style="margin:4px 0 16px">quest'anno fai il regalo a…</p>
      <div class="prize" id="prize">
-      <div class="big" id="who"></div>
-      <canvas id="foil" aria-label="Zona da grattare"></canvas>
+      <div class="strip" id="strip"></div>
+      <div class="win" aria-hidden="true"></div>
      </div>
      <div class="row" style="margin-top:16px">
       <p class="note">Massimo <b>20 €</b>. Acqua in bocca.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-       <button class="ghost" id="peek" type="button">Scopri senza grattare</button>
+       <button class="go" id="peek" type="button">Gira la ruota</button>
       </div>
      </div>
     </div>
@@ -150,7 +153,7 @@ form{display:flex;flex-wrap:wrap;gap:10px}
   <ul class="list" id="list"></ul>
   <div class="steps">
    <div><span class="big">1</span><p><b>Apri il link</b> personale che ti è arrivato.</p></div>
-   <div><span class="big">2</span><p><b>Gratta il biglietto</b> e scopri a chi fai il regalo. Non dirlo a nessuno.</p></div>
+   <div><span class="big">2</span><p><b>Gira la ruota</b> e scopri a chi fai il regalo. Non dirlo a nessuno.</p></div>
    <div><span class="big">3</span><p><b>Spendi al massimo 20 €</b>. Conta l'idea, non lo scontrino.</p></div>
   </div>
  </div>
@@ -174,52 +177,40 @@ function decode(s){
  return {g,r,code:s};
 }
 
-let stroke=false,ctx,foil=$("foil"),prize=$("prize");
-function paintFoil(){
- const b=prize.getBoundingClientRect(),d=devicePixelRatio||1;
- foil.width=b.width*d;foil.height=b.height*d;
- ctx=foil.getContext("2d");ctx.setTransform(d,0,0,d,0,0);
- ctx.globalCompositeOperation="source-over";
- const g=ctx.createLinearGradient(0,0,b.width,b.height);g.addColorStop(0,"#124a36");g.addColorStop(1,"#0b3326");
- ctx.fillStyle=g;ctx.fillRect(0,0,b.width,b.height);
- ctx.fillStyle="rgba(255,158,187,.55)";
- for(let y=10;y<b.height;y+=26)for(let x=(y/26%2)*13+8;x<b.width;x+=26){ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill()}
- ctx.fillStyle="#fbf7f2";ctx.textAlign="center";ctx.textBaseline="middle";
- ctx.font="900 "+Math.min(54,b.width/7)+"px 'Big Shoulders Display',Impact,sans-serif";
- ctx.fillText("Gratta qui",b.width/2,b.height/2);
- ctx.lineCap=ctx.lineJoin="round";ctx.lineWidth=38;
+const prize=$("prize"),strip=$("strip");let spun=false,cur=null;
+const H=()=>prize.clientHeight;
+function build(r){
+ cur=r;spun=false;$("peek").hidden=false;prize.classList.remove("done");
+ const others=NAMES.map((n,i)=>i).filter(i=>i!==r.g);
+ const seq=[];for(let k=0;k<7;k++){const o=[...others].sort(()=>Math.random()-.5);seq.push(...o)}
+ seq.push(r.r);
+ strip.style.transition="none";strip.style.transform="translateY(0)";
+ strip.innerHTML=seq.map(i=>`<div class="cell big">${NAMES[i]}</div>`).join("");
+ strip.dataset.n=seq.length;
 }
-function pt(e){const b=foil.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
-let last=null;
-foil.addEventListener("pointerdown",e=>{stroke=true;foil.setPointerCapture(e.pointerId);last=pt(e);scratch(e)});
-foil.addEventListener("pointermove",e=>{if(stroke)scratch(e)});
-foil.addEventListener("pointerup",()=>{stroke=false;last=null;check()});
-foil.addEventListener("pointercancel",()=>{stroke=false;last=null});
-function scratch(e){
- const p=pt(e);ctx.globalCompositeOperation="destination-out";
- ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p;
+function spin(){
+ if(spun||!cur)return;spun=true;$("peek").hidden=true;
+ const n=+strip.dataset.n,h=H(),reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ strip.style.transition=reduce?"none":"transform 5.2s cubic-bezier(.12,.75,.12,1)";
+ strip.offsetHeight;
+ strip.style.transform=`translateY(${-(n-1)*h}px)`;
+ setTimeout(()=>{prize.classList.add("done");$("seat").textContent=NAMES[cur.r].slice(0,1)},reduce?0:5300);
 }
-function check(){
- const {width:w,height:h}=foil;const d=ctx.getImageData(0,0,w,h).data;let c=0,t=0;
- for(let i=3;i<d.length;i+=4*24){t++;if(d[i]===0)c++}
- if(c/t>.45)reveal();
-}
-function reveal(){prize.classList.add("done");$("seat").textContent=$("who").textContent.slice(0,1)}
+addEventListener("resize",()=>{if(spun){strip.style.transition="none";strip.style.transform=`translateY(${-(+strip.dataset.n-1)*H()}px)`}});
 
 function open(r){
  $("hi").textContent="Ciao "+NAMES[r.g]+",";
- $("who").textContent=NAMES[r.r];
+
  $("seat").textContent="?";
  prize.classList.remove("done");
  $("ask").hidden=true;$("show").hidden=false;
- requestAnimationFrame(paintFoil);
- if(document.fonts)document.fonts.ready.then(()=>{if(!prize.classList.contains("done"))paintFoil()});
+ build(r);
 }
 
-$("peek").addEventListener("click",reveal);
+$("peek").addEventListener("click",spin);
 const fromHash=()=>{const r=decode(location.hash.slice(1));document.documentElement.classList.toggle("guest",!!r);if(r)open(r)};
 addEventListener("hashchange",fromHash);fromHash();
-new ResizeObserver(()=>{if(!$("show").hidden&&!prize.classList.contains("done"))paintFoil()}).observe(prize);
+
 
 let sent={};try{sent=JSON.parse(localStorage.getItem("bns-sent")||"{}")}catch(e){}
 const link=i=>PAGE+"#"+CODES[i];
