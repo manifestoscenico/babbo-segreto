@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Babbo Natale segreto 2026</title>
-<meta name="claude:search" content="Una pagina per il Babbo Natale segreto tra otto amici, con budget massimo di 20 euro. Ognuno apre il proprio link personale e fa girare una ruota di nomi su un biglietto da teatro per scoprire a chi fa il regalo. Chi organizza trova un pulsante per copiare il link di ogni partecipante. Stile poster natalizio rosso e verde, simile a un gratta e vinci o a un biglietto d'ingresso.">
+<meta name="claude:search" content="Una pagina per il Babbo Natale segreto tra sei amici, con budget massimo di 20 euro. Ognuno apre il proprio link personale e fa girare una ruota di nomi su un biglietto da teatro per scoprire a chi fa il regalo. Chi organizza trova un pulsante per copiare il link di ogni partecipante. Stile poster natalizio rosso e verde, simile a un gratta e vinci o a un biglietto d'ingresso.">
 <meta property="og:title" content="Babbo Natale segreto 2026">
 <meta property="og:description" content="Il tuo biglietto ti aspetta. Gira la ruota e scopri a chi fai il regalo.">
 <meta property="og:image" content="https://manifestoscenico.github.io/babbo-segreto/thumb.png">
@@ -49,7 +49,7 @@ button,.btn{min-height:44px;border:0;border-radius:999px;padding:10px 20px;font-
  <div class="wrap">
   <div class="top">
    <h1>Babbo Natale segreto</h1>
-   <p>8 regali, budget massimo <b>20 €</b></p>
+   <p>6 regali, budget massimo <b>20 €</b></p>
   </div>
 
 <style>
@@ -163,8 +163,8 @@ form{display:flex;flex-wrap:wrap;gap:10px}
 <script>
 {
 const PAGE="https://manifestoscenico.github.io/babbo-segreto/";
-const NAMES=["Guglielmo","Mika","Francesca","Francesco","Ruggero","Galatea","Manuela","Giuseppe"];
-const CODES=["7KAQ2","A9SVK","NGDNW","BUEAP","59KVM","WQDML","8Y8B8","Q7WDZ"];
+const NAMES=["Guglielmo","Mika","Francesca","Francesco","Ruggero","Galatea"];
+const CODES=["7KAQ2","A9SVK","NGDNW","BUEAP","NTYFQ","RMMEV"];
 const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",M=33554432n,KI=31740685n,X=0x0F5A3C1;
 const $=id=>document.getElementById(id);
 
@@ -174,7 +174,7 @@ function decode(s){
  let v=0;for(const c of s){const i=A.indexOf(c);if(i<0)return null;v=v*32+i}
  v^=X;const n=Number((BigInt(v)*KI)%M);
  const g=n>>3&7,r=n&7;
- if(Math.floor(n/64)>=1000||g===r)return null;
+ if(Math.floor(n/64)>=1000||g===r||g>=NAMES.length||r>=NAMES.length)return null;
  return {g,r,code:s};
 }
 
